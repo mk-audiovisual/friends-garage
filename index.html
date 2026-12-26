@@ -207,7 +207,7 @@
                 <div>
                     <h1 class="text-lg sm:text-xl font-black tracking-wider text-amber-500 text-center md:text-left">FRIENDS <span class="text-white">GARAGE</span></h1>
                     <p class="text-[9px] sm:text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center md:text-left">Painel de Orçamentos com Fotos</p>
-                    <p class="text-[9px] text-amber-500 font-black">v2</p>
+                    <p class="text-[9px] text-amber-500 font-black">v3</p>
                     <p id="indicador-salvamento" class="text-[8px] text-slate-500 mt-0.5 text-center md:text-left">Salvamento automático ativo</p>
                 </div>
             </div>
@@ -227,6 +227,13 @@
         </div>
     </header>
 
+    <nav class="no-print max-w-7xl mx-auto w-full px-4 pt-3">
+        <div class="flex gap-2 bg-slate-800/95 p-1.5 rounded-xl border border-amber-600/40">
+            <button type="button" id="nav-orcamento" onclick="mostrarArea('orcamento')" class="aba-mobile-ativa flex-1 text-xs sm:text-sm font-extrabold py-3 rounded-lg bg-slate-700 text-white">Orçamento</button>
+            <button type="button" id="nav-admin" onclick="mostrarArea('admin')" class="flex-1 text-xs sm:text-sm font-extrabold py-3 rounded-lg bg-slate-700 text-white">Administração</button>
+            <button type="button" id="nav-financeiro" onclick="mostrarArea('financeiro')" class="flex-1 text-xs sm:text-sm font-extrabold py-3 rounded-lg bg-slate-700 text-white">Financeiro</button>
+        </div>
+    </nav>
     <!-- Abas no celular: Formulário / Prévia -->
     <div class="lg:hidden no-print sticky top-[4.5rem] z-30 max-w-7xl mx-auto w-full px-4 pt-2">
         <div class="flex gap-2 bg-slate-800/95 backdrop-blur p-1.5 rounded-xl border border-slate-700">
@@ -236,7 +243,7 @@
     </div>
 
     <!-- Área Principal de Trabalho (Grid muda de 1 coluna em mobile para 12 colunas em telas grandes) -->
-    <main class="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 w-full flex-grow min-w-0">
+    <main id="area-orcamento" class="max-w-7xl mx-auto p-3 sm:p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 w-full flex-grow min-w-0">
         
         <!-- Formulário Lateral Esquerdo (Ocultado no PDF) -->
         <section id="secao-formulario" class="lg:col-span-5 space-y-4 md:space-y-6 no-print text-slate-800 min-w-0 w-full">
@@ -313,6 +320,10 @@
                             <input type="text" id="cliente-tel" inputmode="tel" autocomplete="tel" value="(11) 99123-4567" oninput="sincronizarDados()" class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
                         </div>
                         <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">CPF do Cliente</label>
+                            <input type="text" id="cliente-cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" oninput="sincronizarDados()" class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Orçamento Nº</label>
                             <input type="text" id="orcamento-numero" value="FG-2026-052" oninput="sincronizarDados()" class="w-full bg-slate-900 text-amber-500 border border-slate-700 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none font-bold">
                         </div>
@@ -322,6 +333,11 @@
                                 <option value="pendente">Pendente</option><option value="aprovado">Aprovado</option>
                                 <option value="recusado">Recusado</option><option value="concluido">Concluído</option>
                             </select>
+                            <div class="flex gap-2 mt-2">
+                                <button type="button" onclick="aprovarAtual()" class="flex-1 bg-green-600 text-white font-extrabold px-2 py-2.5 rounded-lg text-[11px]">✓ Cliente aprovou</button>
+                                <button type="button" onclick="executarAtual()" class="flex-1 bg-amber-600 text-black font-extrabold px-2 py-2.5 rounded-lg text-[11px]">▶ Executar serviço</button>
+                            </div>
+                            <p class="text-[9px] text-slate-400 mt-1">Aprovado fica gravado na Administração. Ao executar, o valor sobe como entrada no Financeiro.</p>
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 mt-3">Data do Orçamento (pode ser retroativa)</label>
                             <input type="date" id="orcamento-data" oninput="sincronizarDados()" onchange="sincronizarDados()" class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none" style="color-scheme:dark">
                         </div>
@@ -438,7 +454,7 @@
                         <div class="border-b sm:border-b-0 sm:border-r border-slate-200 pb-3 sm:pb-0 sm:pr-4">
                             <h4 class="text-[9px] font-black text-slate-400 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">Entidade Cliente</h4>
                             <p id="preview-cliente-nome" class="text-xs font-black text-slate-950">Carlos Eduardo</p>
-                            <p class="text-[10px] text-slate-600 mt-1">Contato: <span id="preview-cliente-tel">(11) 99123-4567</span></p>
+                            <p class="text-[10px] text-slate-600 mt-1">Contato: <span id="preview-cliente-tel">(11) 99123-4567</span></p><p class="text-[10px] text-slate-600">CPF: <span id="preview-cliente-cpf">---</span></p>
                         </div>
                         <div class="sm:pl-1">
                             <h4 class="text-[9px] font-black text-slate-400 uppercase tracking-wider border-b border-slate-200 pb-1 mb-2">Ficha Técnica do Veículo</h4>
@@ -556,9 +572,55 @@
 
     </main>
 
+
+    <section id="area-admin" class="hidden no-print max-w-7xl mx-auto w-full p-3 sm:p-4 md:p-6 flex-grow">
+      <div class="bg-slate-800 border border-amber-600/40 rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex justify-between items-center"><h2 class="font-black text-amber-500">Administração — Todos os Orçamentos</h2><span id="admin-total" class="text-[10px] text-amber-500 font-bold"></span></div>
+        <input type="search" id="admin-busca" oninput="desenharAdmin()" placeholder="Buscar por nome do cliente, CPF, placa ou número..." class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg px-3 py-3 text-sm outline-none">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Data inicial</label><input type="date" id="admin-data-ini" onchange="desenharAdmin()" class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg px-2 py-2.5 text-xs" style="color-scheme:dark"></div>
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Data final</label><input type="date" id="admin-data-fim" onchange="desenharAdmin()" class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg px-2 py-2.5 text-xs" style="color-scheme:dark"></div>
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Situação</label><select id="admin-status" onchange="desenharAdmin()" class="w-full bg-slate-900 text-white border border-slate-700 rounded-lg px-2 py-2.5 text-xs"><option value="">Todas</option><option value="pendente">Pendente</option><option value="aprovado">Aprovado</option><option value="recusado">Recusado</option><option value="concluido">Concluído</option></select></div>
+          <div class="flex items-end"><button type="button" onclick="limparBuscaAdmin()" class="w-full bg-slate-700 text-white font-bold py-2.5 rounded-lg text-xs">Limpar busca</button></div>
+        </div>
+        <div id="admin-lista" class="space-y-2"></div>
+        <p class="text-[10px] text-slate-400">Guardado neste aparelho. Aprovado pelo cliente fica marcado; ao executar o serviço, o valor entra no Financeiro.</p>
+      </div>
+    </section>
+    <section id="area-financeiro" class="hidden no-print max-w-7xl mx-auto w-full p-3 sm:p-4 md:p-6 flex-grow">
+      <div class="bg-slate-800 border border-amber-600/40 rounded-2xl p-4 sm:p-5 space-y-4">
+        <h2 class="font-black text-amber-500">Financeiro — Entradas e Saídas</h2>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-900 rounded-xl p-3"><p class="text-[10px] text-slate-400 font-bold uppercase">Entradas</p><p id="fin-entradas" class="font-black text-green-400 text-sm sm:text-lg">R$ 0,00</p></div>
+          <div class="bg-slate-900 rounded-xl p-3"><p class="text-[10px] text-slate-400 font-bold uppercase">Saídas</p><p id="fin-saidas" class="font-black text-red-400 text-sm sm:text-lg">R$ 0,00</p></div>
+          <div class="bg-slate-900 rounded-xl p-3"><p class="text-[10px] text-slate-400 font-bold uppercase">Saldo</p><p id="fin-saldo" class="font-black text-amber-500 text-sm sm:text-lg">R$ 0,00</p></div>
+        </div>
+        <div class="flex flex-wrap gap-2 items-end">
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Relatório</label>
+            <select id="fin-periodo" onchange="desenharFinanceiro()" class="bg-slate-900 text-white border border-slate-700 rounded-lg px-3 py-2.5 text-xs"><option value="semanal">Semanal</option><option value="mensal" selected>Mensal</option><option value="anual">Anual</option></select></div>
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Data de referência</label>
+            <input type="date" id="fin-ref" onchange="desenharFinanceiro()" class="bg-slate-900 text-white border border-slate-700 rounded-lg px-3 py-2.5 text-xs" style="color-scheme:dark"></div>
+          <p id="fin-periodo-texto" class="text-[11px] text-slate-300 pb-2"></p>
+        </div>
+        <div class="bg-slate-900 rounded-xl p-3 space-y-2">
+          <h3 class="text-xs font-black text-white">Novo lançamento manual</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <select id="fin-tipo" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2 py-2.5 text-xs"><option value="entrada">Entrada</option><option value="saida">Saída</option></select>
+            <input type="text" id="fin-desc" placeholder="Descrição (ex.: peças, aluguel)" class="col-span-2 bg-slate-800 text-white border border-slate-700 rounded-lg px-3 py-2.5 text-xs">
+            <input type="number" id="fin-valor" min="0" step="0.01" placeholder="Valor R$" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-3 py-2.5 text-xs">
+            <input type="date" id="fin-data" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2 py-2.5 text-xs" style="color-scheme:dark">
+          </div>
+          <button type="button" onclick="lancarFinanceiro()" class="w-full bg-amber-600 text-black font-extrabold py-3 rounded-xl text-sm">Lançar no financeiro</button>
+        </div>
+        <div id="fin-lista" class="space-y-2"></div>
+        <p class="text-[10px] text-slate-400">Guardado neste aparelho. Serviço executado de orçamento aprovado entra sozinho como entrada.</p>
+      </div>
+    </section>
     <div id="tutorial-modal" class="hidden fixed inset-0 z-[70] bg-black/80 p-4 overflow-y-auto no-print" role="dialog" aria-modal="true">
       <div class="max-w-lg mx-auto bg-slate-800 border border-amber-600/50 rounded-2xl p-5 text-white space-y-3 mt-8">
         <div class="flex justify-between items-center"><h2 class="font-black text-amber-500">▶ Aprenda comigo</h2><button onclick="fecharTutorial()" class="bg-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold">Fechar</button></div>
+        <video id="tutorial-video" src="tutorial.mp4" controls playsinline preload="metadata" class="w-full rounded-xl border border-amber-600/50 bg-black" style="max-height:65vh"></video>
+        <p class="text-[11px] text-slate-400">Assista ao vídeo mostrando cada botão. Abaixo, o mesmo passo a passo em texto.</p>
         <ol class="list-decimal ml-5 space-y-2 text-sm leading-relaxed">
           <li>Preencha os dados do cliente, a situação e a data do orçamento. A data pode ser de hoje ou de um dia anterior.</li>
           <li>Informe marca, modelo, versão e placa do veículo. Digite a primeira letra para usar as sugestões.</li>
@@ -566,6 +628,8 @@
           <li>Confira desconto, garantia e observações. A prévia mostra o orçamento como ficará no PDF.</li>
           <li>Toque em Salvar no histórico para guardar neste aparelho. Depois, use a busca por cliente, placa ou número para abrir de novo.</li>
           <li>Toque em Exportar PDF para baixar o arquivo, ou em WhatsApp para enviar o resumo ao cliente.</li>
+          <li>Na aba Administração, busque orçamentos por nome, CPF ou data. Cliente aprovou? Toque em Cliente aprovou. Ao executar, o valor sobe como entrada no Financeiro.</li>
+          <li>Na aba Financeiro, lance entradas e saídas e veja os relatórios semanal, mensal e anual com os totais.</li>
           <li>Para começar outro, toque em Novo orçamento. Os dados da oficina permanecem preenchidos.</li>
         </ol>
         <button onclick="fecharTutorial()" class="w-full bg-amber-600 text-black font-extrabold py-3 rounded-xl">Entendi, vamos começar</button>
@@ -585,7 +649,7 @@
         const STORAGE_KEY = 'friendsGarage_orcamento_v1';
         const CAMPOS_SALVOS = [
             'oficina-nome', 'oficina-nif', 'oficina-contacto', 'oficina-email', 'oficina-morada',
-            'cliente-nome', 'cliente-tel', 'orcamento-numero', 'orcamento-data', 'orcamento-status',
+            'cliente-nome', 'cliente-tel', 'cliente-cpf', 'orcamento-numero', 'orcamento-data', 'orcamento-status',
             'veiculo-marca', 'veiculo-modelo', 'veiculo-versao', 'veiculo-matricula', 'veiculo-km', 'veiculo-detalhes',
             'desconto-valor', 'garantia-meses', 'observacoes'
         ];
@@ -1309,6 +1373,7 @@
             // Cliente & Veículo
             document.getElementById('preview-cliente-nome').innerText = document.getElementById('cliente-nome').value || 'Cliente';
             document.getElementById('preview-cliente-tel').innerText = document.getElementById('cliente-tel').value || '--- --- ---';
+            const elCpf=document.getElementById('preview-cliente-cpf'); if(elCpf) elCpf.innerText=document.getElementById('cliente-cpf')?.value||'---';
             
             const orcNum = document.getElementById('orcamento-numero').value || 'FG-0000';
             document.getElementById('preview-orcamento-numero').innerText = orcNum;
@@ -1651,14 +1716,14 @@
         function gravarHistorico(h){ try{ localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0,200))); }catch(e){ showToast('Histórico cheio neste aparelho. Apague orçamentos antigos com fotos.'); } }
         function coletarOrcamento(){
             const campos={}; CAMPOS_SALVOS.forEach(id=>{ const el=document.getElementById(id); if(el) campos[id]=el.value; });
-            return { id: campos['orcamento-numero']||('FG-'+Date.now()), numero: campos['orcamento-numero']||'', cliente: campos['cliente-nome']||'', placa:(campos['veiculo-matricula']||'').toUpperCase(), data: campos['orcamento-data']||'', status: campos['orcamento-status']||'pendente', total: window.__fgTotalGeral||0, campos, itens: JSON.parse(JSON.stringify(itensOrcamento)), salvoEm:new Date().toISOString() };
+            return { id: campos['orcamento-numero']||('FG-'+Date.now()), numero: campos['orcamento-numero']||'', cliente: campos['cliente-nome']||'', cpf: campos['cliente-cpf']||'', placa:(campos['veiculo-matricula']||'').toUpperCase(), data: campos['orcamento-data']||'', status: campos['orcamento-status']||'pendente', total: window.__fgTotalGeral||0, campos, itens: JSON.parse(JSON.stringify(itensOrcamento)), salvoEm:new Date().toISOString() };
         }
         function salvarNoHistorico(avisar){
             sincronizarDadosSemSalvar();
             const atual = coletarOrcamento();
             if(!atual.cliente && !atual.numero) return;
             let h = lerHistorico().filter(x=>x.id!==atual.id);
-            h.unshift(atual); gravarHistorico(h); desenharHistorico();
+            h.unshift(atual); gravarHistorico(h); desenharHistorico(); desenharAdmin();
             if(avisar) showToast('Orçamento salvo no histórico.');
         }
         function sincronizarDadosSemSalvar(){ /* totais já sincronizados pela tela */ }
@@ -1667,7 +1732,7 @@
             const termo=normalizarTextoPeca(document.getElementById('historico-busca')?.value||'');
             const h=lerHistorico();
             document.getElementById('historico-total').textContent = h.length ? h.length+' salvo(s)' : '';
-            const filtrados=h.filter(x=>!termo || normalizarTextoPeca([x.cliente,x.placa,x.numero].join(' ')).includes(termo));
+            const filtrados=h.filter(x=>!termo || normalizarTextoPeca([x.cliente,x.cpf||(x.campos||{})['cliente-cpf']||'',x.placa,x.numero].join(' ')).includes(termo) || (termo.replace(/\D/g,'') && String(x.cpf||(x.campos||{})['cliente-cpf']||'').replace(/\D/g,'').includes(termo.replace(/\D/g,''))));
             if(!filtrados.length){ lista.innerHTML='<p class="text-[11px] text-slate-400">Nenhum orçamento salvo ainda.</p>'; return; }
             const rot={pendente:'Pendente',aprovado:'Aprovado',recusado:'Recusado',concluido:'Concluído'};
             lista.innerHTML=filtrados.map(x=>{
@@ -1690,11 +1755,11 @@
         }
         function apagarDoHistorico(id){
             if(!confirm('Apagar este orçamento do histórico deste aparelho?')) return;
-            gravarHistorico(lerHistorico().filter(x=>x.id!==id)); desenharHistorico();
+            gravarHistorico(lerHistorico().filter(x=>x.id!==id)); desenharHistorico(); desenharAdmin();
         }
         function novoOrcamento(){
             salvarNoHistorico(false);
-            ['cliente-nome','cliente-tel','veiculo-marca','veiculo-modelo','veiculo-versao','veiculo-matricula','veiculo-km','veiculo-detalhes'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+            ['cliente-nome','cliente-tel','cliente-cpf','veiculo-marca','veiculo-modelo','veiculo-versao','veiculo-matricula','veiculo-km','veiculo-detalhes'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
             itensOrcamento=[]; desenharListaItensForm();
             const ano=new Date().getFullYear();
             document.getElementById('orcamento-numero').value='FG-'+ano+'-'+String(lerHistorico().length+1).padStart(3,'0');
@@ -1717,7 +1782,127 @@
             window.open('https://wa.me/'+numero+'?text='+encodeURIComponent(msg),'_blank');
         }
         function abrirTutorial(){ document.getElementById('tutorial-modal')?.classList.remove('hidden'); }
-        function fecharTutorial(){ document.getElementById('tutorial-modal')?.classList.add('hidden'); }
+        function fecharTutorial(){ document.getElementById('tutorial-modal')?.classList.add('hidden'); document.getElementById('tutorial-video')?.pause(); }
+
+
+        // ===== v3: Administração, aprovação e Financeiro (local neste aparelho) =====
+        const FIN_KEY='friendsGarage_financeiro_v1';
+        function mostrarArea(area){
+            ['orcamento','admin','financeiro'].forEach(a=>{
+                document.getElementById('area-'+a)?.classList.toggle('hidden',a!==area);
+                document.getElementById('nav-'+a)?.classList.toggle('aba-mobile-ativa',a===area);
+            });
+            if(area==='admin') desenharAdmin();
+            if(area==='financeiro') desenharFinanceiro();
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+        function rotuloStatus(st){ return {pendente:'Pendente',aprovado:'✓ Aprovado',recusado:'Recusado',concluido:'Concluído'}[st]||st||''; }
+        function dataBR(iso){ return iso&&iso.includes('-')?iso.split('-').reverse().join('/'):(iso||''); }
+        function limparBuscaAdmin(){ ['admin-busca','admin-data-ini','admin-data-fim'].forEach(id=>{const e=document.getElementById(id); if(e)e.value='';}); const st=document.getElementById('admin-status'); if(st)st.value=''; desenharAdmin(); }
+        function desenharAdmin(){
+            const lista=document.getElementById('admin-lista'); if(!lista) return;
+            const termo=normalizarTextoPeca(document.getElementById('admin-busca')?.value||'');
+            const termoNum=termo.replace(/\D/g,'');
+            const ini=document.getElementById('admin-data-ini')?.value||'', fim=document.getElementById('admin-data-fim')?.value||'', st=document.getElementById('admin-status')?.value||'';
+            const h=lerHistorico();
+            const elT=document.getElementById('admin-total'); if(elT) elT.textContent=h.length?h.length+' orçamento(s)':'';
+            const filtrados=h.filter(x=>{
+                const cpf=x.cpf||(x.campos||{})['cliente-cpf']||'';
+                const bateTexto=!termo||normalizarTextoPeca([x.cliente,cpf,x.placa,x.numero].join(' ')).includes(termo)||(termoNum&&cpf.replace(/\D/g,'').includes(termoNum));
+                const bateData=(!ini||(x.data||'')>=ini)&&(!fim||(x.data||'')<=fim);
+                return bateTexto&&bateData&&(!st||x.status===st);
+            }).sort((a,b)=>String(a.cliente||'').localeCompare(String(b.cliente||''),'pt-BR'));
+            if(!filtrados.length){ lista.innerHTML='<p class="text-xs text-slate-400">Nenhum orçamento encontrado. Salve um orçamento e ele aparece aqui pelo nome do cliente.</p>'; return; }
+            lista.innerHTML=filtrados.map(x=>{
+                const cpf=x.cpf||(x.campos||{})['cliente-cpf']||'';
+                const cor=x.status==='aprovado'?'text-green-400':(x.status==='concluido'?'text-sky-400':(x.status==='recusado'?'text-red-400':'text-amber-500'));
+                return `<div class="bg-slate-900 border border-slate-700 rounded-xl p-3">
+                  <div class="flex justify-between gap-2"><strong class="text-sm">${escapeHtml(x.cliente||'Cliente')}</strong><span class="text-[11px] font-black ${cor}">${escapeHtml(rotuloStatus(x.status))}</span></div>
+                  <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(x.numero||'')} • CPF ${escapeHtml(cpf||'---')} • Placa ${escapeHtml(x.placa||'--')} • ${dataBR(x.data)} • <strong class="text-white">${formatarMoeda(Number(x.total)||0)}</strong></p>
+                  <div class="flex flex-wrap gap-2 mt-2">
+                    <button type="button" onclick="abrirDoHistorico('${escapeHtml(x.id)}');mostrarArea('orcamento')" class="flex-1 bg-slate-700 text-white text-[11px] font-bold py-2.5 rounded-lg">Abrir</button>
+                    ${x.status!=='aprovado'&&x.status!=='concluido'?`<button type="button" onclick="aprovarDoAdmin('${escapeHtml(x.id)}')" class="flex-1 bg-green-600 text-white text-[11px] font-extrabold py-2.5 rounded-lg">✓ Cliente aprovou</button>`:''}
+                    ${x.status!=='concluido'?`<button type="button" onclick="executarDoAdmin('${escapeHtml(x.id)}')" class="flex-1 bg-amber-600 text-black text-[11px] font-extrabold py-2.5 rounded-lg">▶ Executar serviço</button>`:''}
+                    <button type="button" onclick="apagarDoHistorico('${escapeHtml(x.id)}')" class="bg-slate-800 text-slate-300 text-[11px] font-bold px-3 py-2.5 rounded-lg">Apagar</button>
+                  </div></div>`;
+            }).join('');
+        }
+        function atualizarStatusHistorico(id,status){
+            const h=lerHistorico(); const x=h.find(i=>i.id===id); if(!x) return null;
+            x.status=status; if(x.campos) x.campos['orcamento-status']=status; x.salvoEm=new Date().toISOString();
+            gravarHistorico(h); desenharHistorico(); desenharAdmin(); return x;
+        }
+        function aprovarDoAdmin(id){ const x=atualizarStatusHistorico(id,'aprovado'); if(x) showToast('Orçamento de '+(x.cliente||'cliente')+' marcado como APROVADO.'); }
+        function executarDoAdmin(id){
+            const x=atualizarStatusHistorico(id,'concluido'); if(!x) return;
+            lancarEntradaOrcamento(x);
+            showToast('Serviço executado: '+formatarMoeda(Number(x.total)||0)+' entrou no Financeiro.');
+        }
+        function aprovarAtual(){
+            document.getElementById('orcamento-status').value='aprovado'; sincronizarDados(); salvarNoHistorico(false);
+            showToast('Orçamento marcado como APROVADO e gravado na Administração.');
+        }
+        function executarAtual(){
+            document.getElementById('orcamento-status').value='concluido'; sincronizarDados(); salvarNoHistorico(false);
+            const atual=coletarOrcamento(); lancarEntradaOrcamento(atual); desenharAdmin();
+            showToast('Serviço executado: '+formatarMoeda(Number(atual.total)||0)+' entrou no Financeiro.');
+        }
+        function lerFinanceiro(){ try{ const f=JSON.parse(localStorage.getItem(FIN_KEY)||'[]'); return Array.isArray(f)?f:[]; }catch(e){ return []; } }
+        function gravarFinanceiro(f){ try{ localStorage.setItem(FIN_KEY,JSON.stringify(f)); }catch(e){ showToast('Financeiro cheio neste aparelho.'); } }
+        function lancarEntradaOrcamento(orc){
+            let f=lerFinanceiro();
+            const existente=f.find(i=>i.orcamentoId===orc.id&&i.origem==='orcamento');
+            const hoje=new Date(); const iso=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+            if(existente){ existente.valor=Number(orc.total)||0; existente.descricao='Serviço executado — '+(orc.cliente||'cliente')+' ('+(orc.numero||orc.id)+')'; }
+            else f.unshift({id:'fin-'+Date.now(),tipo:'entrada',descricao:'Serviço executado — '+(orc.cliente||'cliente')+' ('+(orc.numero||orc.id)+')',valor:Number(orc.total)||0,data:iso,origem:'orcamento',orcamentoId:orc.id});
+            gravarFinanceiro(f); desenharFinanceiro();
+        }
+        function lancarFinanceiro(){
+            const tipo=document.getElementById('fin-tipo').value;
+            const desc=document.getElementById('fin-desc').value.trim();
+            const valor=parseFloat(document.getElementById('fin-valor').value);
+            const data=document.getElementById('fin-data').value;
+            if(!desc||!(valor>0)||!data){ showToast('Preencha descrição, valor e data do lançamento.'); return; }
+            const f=lerFinanceiro(); f.unshift({id:'fin-'+Date.now(),tipo,descricao:desc,valor,data,origem:'manual'});
+            gravarFinanceiro(f);
+            document.getElementById('fin-desc').value=''; document.getElementById('fin-valor').value='';
+            desenharFinanceiro(); showToast((tipo==='entrada'?'Entrada':'Saída')+' lançada: '+formatarMoeda(valor));
+        }
+        function apagarLancamento(id){ if(!confirm('Apagar este lançamento do financeiro?')) return; gravarFinanceiro(lerFinanceiro().filter(i=>i.id!==id)); desenharFinanceiro(); }
+        function intervaloPeriodo(){
+            const periodo=document.getElementById('fin-periodo')?.value||'mensal';
+            const ref=document.getElementById('fin-ref')?.value;
+            const base=ref?new Date(ref+'T12:00:00'):new Date();
+            let ini,fim,texto;
+            const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+            if(periodo==='semanal'){
+                const dia=(base.getDay()+6)%7; ini=new Date(base); ini.setDate(base.getDate()-dia); fim=new Date(ini); fim.setDate(ini.getDate()+6);
+                texto='Semana de '+dataBR(iso(ini))+' a '+dataBR(iso(fim));
+            }else if(periodo==='anual'){
+                ini=new Date(base.getFullYear(),0,1); fim=new Date(base.getFullYear(),11,31); texto='Ano de '+base.getFullYear();
+            }else{
+                ini=new Date(base.getFullYear(),base.getMonth(),1); fim=new Date(base.getFullYear(),base.getMonth()+1,0);
+                texto='Mês de '+String(base.getMonth()+1).padStart(2,'0')+'/'+base.getFullYear();
+            }
+            return {ini:iso(ini),fim:iso(fim),texto};
+        }
+        function desenharFinanceiro(){
+            const lista=document.getElementById('fin-lista'); if(!lista) return;
+            const {ini,fim,texto}=intervaloPeriodo();
+            const elP=document.getElementById('fin-periodo-texto'); if(elP) elP.textContent=texto;
+            const itens=lerFinanceiro().filter(i=>(i.data||'')>=ini&&(i.data||'')<=fim).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+            const entradas=itens.filter(i=>i.tipo==='entrada').reduce((s,i)=>s+(Number(i.valor)||0),0);
+            const saidas=itens.filter(i=>i.tipo==='saida').reduce((s,i)=>s+(Number(i.valor)||0),0);
+            document.getElementById('fin-entradas').textContent=formatarMoeda(entradas);
+            document.getElementById('fin-saidas').textContent=formatarMoeda(saidas);
+            const elS=document.getElementById('fin-saldo'); elS.textContent=formatarMoeda(entradas-saidas); elS.className='font-black text-sm sm:text-lg '+((entradas-saidas)>=0?'text-amber-500':'text-red-400');
+            if(!itens.length){ lista.innerHTML='<p class="text-xs text-slate-400">Nenhum lançamento neste período.</p>'; return; }
+            lista.innerHTML=itens.map(i=>`<div class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex items-center gap-3">
+                <span class="text-[10px] font-black px-2 py-1 rounded-full ${i.tipo==='entrada'?'bg-green-600 text-white':'bg-red-600 text-white'}">${i.tipo==='entrada'?'ENTRADA':'SAÍDA'}</span>
+                <div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(i.descricao||'')}</p><p class="text-[10px] text-slate-400">${dataBR(i.data)}${i.origem==='orcamento'?' • orçamento executado':' • manual'}</p></div>
+                <strong class="text-sm ${i.tipo==='entrada'?'text-green-400':'text-red-400'}">${i.tipo==='entrada'?'+':'−'} ${formatarMoeda(Number(i.valor)||0)}</strong>
+                <button type="button" onclick="apagarLancamento('${escapeHtml(i.id)}')" class="bg-slate-800 text-slate-300 text-[11px] font-bold px-2.5 py-2 rounded-lg">Apagar</button></div>`).join('');
+        }
 
         // Carregar Exemplo Demonstrativo
         function carregarExemplo() {
@@ -1773,7 +1958,7 @@
             }
             inicializarLogo();
             sincronizarDados();
-            desenharHistorico();
+            desenharHistorico(); desenharAdmin(); const _hoje=new Date(); const _iso=_hoje.getFullYear()+'-'+String(_hoje.getMonth()+1).padStart(2,'0')+'-'+String(_hoje.getDate()).padStart(2,'0'); ['fin-ref','fin-data'].forEach(id=>{const e=document.getElementById(id); if(e&&!e.value)e.value=_iso;}); desenharFinanceiro();
             registrarManifest();
             registrarServiceWorker();
             if (restaurou) showToast('Orçamento anterior restaurado automaticamente.');
